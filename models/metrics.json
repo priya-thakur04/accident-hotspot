@@ -1,0 +1,131 @@
+{
+  "best": "Random Forest",
+  "results": {
+    "Decision Tree (baseline)": {
+      "accuracy": 0.5884757448904211,
+      "macro_f1": 0.5859454850491671,
+      "report": {
+        "Low": {
+          "precision": 0.5126271483689934,
+          "recall": 0.7370146243066061,
+          "f1-score": 0.6046752172114191,
+          "support": 3966.0
+        },
+        "Medium": {
+          "precision": 0.5437832607643929,
+          "recall": 0.40480192076830734,
+          "f1-score": 0.46411121051544973,
+          "support": 8330.0
+        },
+        "High": {
+          "precision": 0.6729350154725066,
+          "recall": 0.705955799725309,
+          "f1-score": 0.6890500274206325,
+          "support": 8009.0
+        },
+        "accuracy": 0.5884757448904211,
+        "macro avg": {
+          "precision": 0.576448474868631,
+          "recall": 0.6159241149334075,
+          "f1-score": 0.5859454850491671,
+          "support": 20305.0
+        },
+        "weighted avg": {
+          "precision": 0.5886397622023208,
+          "recall": 0.5884757448904211,
+          "f1-score": 0.5802900745957168,
+          "support": 20305.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          2923,
+          723,
+          320
+        ],
+        [
+          2530,
+          3372,
+          2428
+        ],
+        [
+          249,
+          2106,
+          5654
+        ]
+      ]
+    },
+    "Random Forest": {
+      "accuracy": 0.5950258557005663,
+      "macro_f1": 0.5934372533414919,
+      "report": {
+        "Low": {
+          "precision": 0.5308851224105461,
+          "recall": 0.710791729702471,
+          "f1-score": 0.6078050884001724,
+          "support": 3966.0
+        },
+        "Medium": {
+          "precision": 0.5460066808381415,
+          "recall": 0.4316926770708283,
+          "f1-score": 0.48216680075087154,
+          "support": 8330.0
+        },
+        "High": {
+          "precision": 0.6739207991437746,
+          "recall": 0.7075789736546385,
+          "f1-score": 0.6903398708734316,
+          "support": 8009.0
+        },
+        "accuracy": 0.5950258557005663,
+        "macro avg": {
+          "precision": 0.5836042007974874,
+          "recall": 0.6166877934759792,
+          "f1-score": 0.5934372533414919,
+          "support": 20305.0
+        },
+        "weighted avg": {
+          "precision": 0.593506906043065,
+          "recall": 0.5950258557005663,
+          "f1-score": 0.5888173581223914,
+          "support": 20305.0
+        }
+      },
+      "confusion_matrix": [
+        [
+          2819,
+          831,
+          316
+        ],
+        [
+          2308,
+          3596,
+          2426
+        ],
+        [
+          183,
+          2159,
+          5667
+        ]
+      ]
+    }
+  },
+  "importance": {
+    "hour": 0.0691,
+    "weekday": 0.0471,
+    "month": 0.0573,
+    "speed_limit": 0.2049,
+    "road_type": 0.0682,
+    "junction_detail": 0.0522,
+    "first_road_class": 0.067,
+    "light_conditions": 0.0384,
+    "weather_conditions": 0.0179,
+    "road_surface_conditions": 0.018,
+    "urban_or_rural_area": 0.3599
+  },
+  "labels": [
+    "Low",
+    "Medium",
+    "High"
+  ]
+}
