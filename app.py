@@ -21,10 +21,16 @@ DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 def load():
     return pd.read_csv("data/clean.csv")
 
+@st.cache_resource
+def load_model():
+    with open("models/metrics.json") as f_metrics:
+        m = json.load(f_metrics)
+    b = joblib.load("models/model.joblib")
+    return m, b
+
 try:
     df = load()
-    metrics = json.load(open("models/metrics.json"))
-    bundle = joblib.load("models/model.joblib")
+    metrics, bundle = load_model()
 except FileNotFoundError:
     st.error("Run `python prepare_data.py` and then `python train_model.py` first.")
     st.stop()
@@ -33,6 +39,15 @@ years = sorted(df["year"].unique())
 sel = st.sidebar.multiselect("Year", years, default=years)
 sev = st.sidebar.multiselect("Severity (1=Fatal, 2=Serious, 3=Slight)", [1, 2, 3], default=[1, 2, 3])
 f = df[df["year"].isin(sel) & df["accident_severity"].isin(sev)]
+
+# Download button in the sidebar so it is always accessible
+st.sidebar.divider()
+st.sidebar.download_button(
+    label="📥 Download Filtered Data (CSV)",
+    data=f.to_csv(index=False).encode("utf-8"),
+    file_name="filtered_accidents.csv",
+    mime="text/csv",
+)
 
 t1, t2, t3, t4 = st.tabs(["Overview", "Hotspots", "Model evaluation", "Predict risk"])
 
@@ -51,6 +66,12 @@ with t1:
     m = f["month"].value_counts().sort_index().reset_index()
     m.columns = ["month", "accidents"]
     r.plotly_chart(px.line(m, x="month", y="accidents", markers=True, title="By month"), use_container_width=True)
+
+    # New: Accidents by weather condition
+    wc = f["weather_conditions"].map(WEATHER).fillna("Unknown").value_counts().reset_index()
+    wc.columns = ["weather", "accidents"]
+    st.plotly_chart(px.bar(wc, x="accidents", y="weather", orientation="h", title="Accidents by weather condition"),
+                    use_container_width=True)
 
 with t2:
     sample = f.sample(min(len(f), 50000), random_state=1)
@@ -102,7 +123,20 @@ with t4:
                              "light_conditions": light, "weather_conditions": weather,
                              "road_surface_conditions": surface, "urban_or_rural_area": urban}])[bundle["features"]]
         model = bundle["model"]
+        probs = model.predict_proba(row)[0]
         pred = model.predict(row)[0]
-        st.success(f"Predicted risk category: **{pred}**")
-        st.bar_chart(pd.Series(model.predict_proba(row)[0], index=model.classes_))
+        confidence = max(probs) * 100
+
+        # Color-coded prediction + confidence + safety advisory
+        if pred == "High":
+            st.error(f" Predicted risk category: **{pred}** ({confidence:.1f}% confidence)")
+            st.info("**Safety Advisory:** Reduce speed by 20%, maintain extra braking distance, and avoid sudden lane changes under these conditions.")
+        elif pred == "Medium":
+            st.warning(f" Predicted risk category: **{pred}** ({confidence:.1f}% confidence)")
+            st.info("**Safety Advisory:** Stay alert near junctions and ensure proper headlight visibility.")
+        else:
+            st.success(f" Predicted risk category: **{pred}** ({confidence:.1f}% confidence)")
+            st.info("**Safety Advisory:** Conditions are relatively safe. Continue following standard speed limits.")
+
+        st.bar_chart(pd.Series(probs, index=model.classes_))
         st.caption("A risk category is a historical-pattern estimate. It does not mean an accident will or will not happen.")
